@@ -1,0 +1,35 @@
+[Unit]
+Description=RomM MariaDB Database
+After=network-online.target
+StartLimitBurst=5
+StartLimitIntervalSec=60
+
+[Container]
+ContainerName=emulation-db
+Image=docker.io/library/mariadb:lts
+AutoUpdate=registry
+
+HealthCmd=healthcheck.sh --connect --innodb_initialized
+HealthInterval=5s
+HealthRetries=10
+
+# Maps container mysql user (999) to your host UID (1000)
+UserNS=keep-id:uid=999,gid=999
+
+EnvironmentFile=%h/.config/containers/systemd/emulation.env
+EnvironmentFile=%h/.config/containers/systemd/emulation.secrets
+
+Memory=512M
+
+Volume=%h/srv/@emulation/db:/var/lib/mysql:Z
+Network=emulation-internal.network
+
+Volume=/etc/localtime:/etc/localtime:ro
+
+[Install]
+WantedBy=default.target
+
+[Service]
+CPUWeight=50
+Restart=on-failure
+RestartSec=5

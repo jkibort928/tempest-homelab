@@ -1,0 +1,34 @@
+[Unit]
+Description=RomM ROM Manager
+After=network-online.target emulation-db.service
+Requires=emulation-db.service
+StartLimitBurst=5
+StartLimitIntervalSec=60
+
+[Container]
+ContainerName=emulation-romm
+Image=docker.io/rommapp/romm:latest
+AutoUpdate=registry
+
+EnvironmentFile=%h/.config/containers/systemd/emulation.env
+EnvironmentFile=%h/.config/containers/systemd/emulation.secrets
+
+Memory=1.5G
+
+Volume=%h/srv/@emulation/resources:/romm/resources:Z
+Volume=%h/srv/@emulation/assets:/romm/assets:Z
+Volume=%h/srv/@emulation/config:/romm/config:Z
+Volume=%h/srv/@emulation/data:/romm/library:Z
+
+Network=emulation-internal.network
+PublishPort=3030:8080
+
+Volume=/etc/localtime:/etc/localtime:ro
+
+[Install]
+WantedBy=default.target
+
+[Service]
+CPUWeight=100
+Restart=on-failure
+RestartSec=5
